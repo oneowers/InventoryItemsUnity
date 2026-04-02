@@ -14,6 +14,9 @@ public sealed class GameInitializer : MonoBehaviour
     [SerializeField]
     private HUDView hudView;
 
+    [SerializeField]
+    private ItemDetailsPopupView itemDetailsPopupView;
+
     private void Awake()
     {
         // В Unity Console можно вывести путь:
@@ -35,7 +38,13 @@ public sealed class GameInitializer : MonoBehaviour
         }
 
         InventoryService inventoryService = new InventoryService(model, this.database, this.config, repository);
-        InventoryPresenter presenter = new InventoryPresenter(model, inventoryService, this.inventoryView, this.hudView);
+        InventoryPresenter presenter = new InventoryPresenter(
+            model,
+            inventoryService,
+            this.inventoryView,
+            this.hudView,
+            this.itemDetailsPopupView,
+            this.config.SlotUnlockCost);
         presenter.Initialize();
         this.inventoryView.InitializeDragDrop(inventoryService);
     }

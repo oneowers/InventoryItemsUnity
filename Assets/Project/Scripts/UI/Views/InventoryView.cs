@@ -8,6 +8,7 @@ public sealed class InventoryView : MonoBehaviour
     private List<SlotView> slotViews = new List<SlotView>();
 
     public event Action<int> OnUnlockRequested;
+    public event Action<int> OnItemSelected;
 
     public void Initialize(List<SlotModel> slots, int unlockCost)
     {
@@ -21,6 +22,8 @@ public sealed class InventoryView : MonoBehaviour
             slotView.Initialize(index, unlockCost);
             slotView.OnUnlockRequested -= this.HandleUnlockRequested;
             slotView.OnUnlockRequested += this.HandleUnlockRequested;
+            slotView.OnItemSelected -= this.HandleItemSelected;
+            slotView.OnItemSelected += this.HandleItemSelected;
         }
     }
 
@@ -59,5 +62,10 @@ public sealed class InventoryView : MonoBehaviour
     private void HandleUnlockRequested(int slotIndex)
     {
         this.OnUnlockRequested?.Invoke(slotIndex);
+    }
+
+    private void HandleItemSelected(int slotIndex)
+    {
+        this.OnItemSelected?.Invoke(slotIndex);
     }
 }

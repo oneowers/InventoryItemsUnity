@@ -61,12 +61,13 @@ public sealed class InventoryService
 
         if (validPairs.Count == 0)
         {
-            Debug.LogError("[Inventory] Error: no valid weapon+ammo pair found");
+            Debug.LogWarning("[Инвентарь] Ошибка: не найдено подходящей пары оружие+боеприпасы");
             return;
         }
 
         WeaponAmmoPair selectedPair = validPairs[Random.Range(0, validPairs.Count)];
         SlotModel selectedAmmoSlot = selectedPair.AmmoSlot;
+        string ammoDisplayName = selectedAmmoSlot.Item.DisplayName;
         selectedAmmoSlot.Quantity--;
         if (selectedAmmoSlot.Quantity == 0)
         {
@@ -75,7 +76,7 @@ public sealed class InventoryService
         }
 
         WeaponSO selectedWeapon = (WeaponSO)selectedPair.WeaponSlot.Item;
-        Debug.Log($"[Inventory] Shot: {selectedWeapon.DisplayName} -> {selectedWeapon.CompatibleAmmo} | Damage: {selectedWeapon.DamagePerShot}");
+        Debug.Log($"[Инвентарь] Выстрел: {selectedWeapon.DisplayName} -> {ammoDisplayName} | Урон: {selectedWeapon.DamagePerShot}");
 
         this.model.NotifySlotChanged(selectedAmmoSlot);
         this.repository.Save(this.model);
@@ -110,7 +111,7 @@ public sealed class InventoryService
 
         if (availableItems.Count == 0)
         {
-            Debug.LogError("[Inventory] Error: no items available in database");
+            Debug.LogWarning("[Инвентарь] Ошибка: в базе данных нет доступных предметов");
             return;
         }
 
@@ -118,14 +119,14 @@ public sealed class InventoryService
         SlotModel emptySlot = this.FindFirstEmptyUnlockedSlot();
         if (emptySlot == null)
         {
-            Debug.LogError("[Inventory] Error: no free slots for item");
+            Debug.LogWarning("[Инвентарь] Ошибка: нет свободных слотов для предмета");
             return;
         }
 
         emptySlot.Item = selectedItem;
         emptySlot.Quantity = 1;
 
-        Debug.Log($"[Inventory] Added: {selectedItem.DisplayName} -> slot {emptySlot.Index}");
+        Debug.Log($"[Инвентарь] Добавлен предмет: {selectedItem.DisplayName} -> слот {emptySlot.Index}");
         this.model.NotifySlotChanged(emptySlot);
         this.repository.Save(this.model);
         this.model.NotifyWeightChanged();
@@ -146,12 +147,12 @@ public sealed class InventoryService
 
         if (occupiedSlots.Count == 0)
         {
-            Debug.LogError("[Inventory] Error: all slots are empty");
+            Debug.LogWarning("[Инвентарь] Ошибка: все слоты пусты");
             return;
         }
 
         SlotModel selectedSlot = occupiedSlots[Random.Range(0, occupiedSlots.Count)];
-        Debug.Log($"[Inventory] Removed: {selectedSlot.Item.DisplayName} x{selectedSlot.Quantity} from slot {selectedSlot.Index}");
+        Debug.Log($"[Инвентарь] Удален предмет: {selectedSlot.Item.DisplayName} x{selectedSlot.Quantity} из слота {selectedSlot.Index}");
 
         selectedSlot.Item = null;
         selectedSlot.Quantity = 0;
@@ -180,13 +181,13 @@ public sealed class InventoryService
 
         if (sourceSlot == null || targetSlot == null)
         {
-            Debug.LogError("[Inventory] Error: slot move failed due to invalid index");
+            Debug.LogWarning("[Инвентарь] Ошибка: неверный индекс слота");
             return;
         }
 
         if (!sourceSlot.IsUnlocked || !targetSlot.IsUnlocked)
         {
-            Debug.LogError("[Inventory] Error: locked slots cannot be moved");
+            Debug.LogWarning("[Инвентарь] Ошибка: нельзя перемещать заблокированные слоты");
             return;
         }
 
@@ -240,13 +241,13 @@ public sealed class InventoryService
         SlotModel slot = this.GetSlotByIndex(slotIndex);
         if (slot == null)
         {
-            Debug.LogError($"[Inventory] Error: slot {slotIndex} not found");
+            Debug.LogWarning($"[Инвентарь] Ошибка: {slotIndex} слот не найден");
             return false;
         }
 
         if (this.model.Coins < this.config.SlotUnlockCost)
         {
-            Debug.LogError("[Inventory] Error: not enough coins to unlock slot");
+            Debug.LogWarning("[Инвентарь] Ошибка: недостаточно монет для разблокировки слота");
             return false;
         }
 
@@ -265,7 +266,7 @@ public sealed class InventoryService
         BaseItemSO ammoItem = this.FindItemByType(ammoType);
         if (ammoItem == null)
         {
-            Debug.LogError($"[Inventory] Error: ammo item not found for {ammoType}");
+            Debug.LogWarning($"[Инвентарь] Ошибка: {ammoType} не найден");
             return;
         }
 
@@ -294,7 +295,7 @@ public sealed class InventoryService
             slot.Quantity += fill;
             remaining -= fill;
 
-            Debug.Log($"[Inventory] Added: {fill} {ammoType} -> slot {slot.Index}");
+            Debug.Log($"[Инвентарь] В {slot.Index} слот добавлены {fill} штук {ammoType}");
             this.model.NotifySlotChanged(slot);
         }
 
@@ -303,7 +304,7 @@ public sealed class InventoryService
             SlotModel emptySlot = this.FindFirstEmptyUnlockedSlot();
             if (emptySlot == null)
             {
-                Debug.LogError($"[Inventory] Error: no free slots for {ammoType}");
+                Debug.LogWarning($"[Инвентарь] Ошибка: нет свободных слотов для {ammoType}");
                 break;
             }
 
@@ -311,7 +312,7 @@ public sealed class InventoryService
             emptySlot.Quantity = Mathf.Min(remaining, ammoItem.MaxStackSize);
             remaining -= emptySlot.Quantity;
 
-            Debug.Log($"[Inventory] Added: {emptySlot.Quantity} {ammoType} -> slot {emptySlot.Index}");
+            Debug.Log($"[Инвентарь] В {emptySlot.Index} слот добавлены {emptySlot.Quantity} штук {ammoType}");
             this.model.NotifySlotChanged(emptySlot);
         }
 

@@ -1,9 +1,10 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public sealed class SlotView : MonoBehaviour
+public sealed class SlotView : MonoBehaviour, IPointerClickHandler
 {
     [SerializeField]
     private Image itemIcon;
@@ -21,8 +22,10 @@ public sealed class SlotView : MonoBehaviour
     private TextMeshProUGUI unlockPriceText;
 
     private int slotIndex;
+    private bool canOpenItemDetails;
 
     public event Action<int> OnUnlockRequested;
+    public event Action<int> OnItemSelected;
 
     private void Awake()
     {
@@ -45,6 +48,7 @@ public sealed class SlotView : MonoBehaviour
     {
         if (slot.IsUnlocked == false)
         {
+            this.canOpenItemDetails = false;
             this.lockedOverlay.SetActive(true);
             this.unlockButton.gameObject.SetActive(true);
             this.itemIcon.color = new Color(1f, 1f, 1f, 0f);
@@ -57,11 +61,13 @@ public sealed class SlotView : MonoBehaviour
 
         if (slot.IsEmpty)
         {
+            this.canOpenItemDetails = false;
             this.itemIcon.color = new Color(1f, 1f, 1f, 0f);
             this.stackCountText.color = new Color(1f, 1f, 1f, 0f);
             return;
         }
 
+        this.canOpenItemDetails = true;
         this.itemIcon.sprite = slot.Item.Icon;
         this.itemIcon.color = Color.white;
 
@@ -79,5 +85,15 @@ public sealed class SlotView : MonoBehaviour
     private void HandleUnlockClicked()
     {
         this.OnUnlockRequested?.Invoke(this.slotIndex);
+    }
+
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (eventData.button != PointerEventData.InputButton.Left || !this.canOpenItemDetails)
+        {
+            return;
+        }
+
+        this.OnItemSelected?.Invoke(this.slotIndex);
     }
 }
