@@ -1,5 +1,8 @@
 # Inventory System
 
+Для HR компании APP1:
+https://www.notion.so/Junior-Unity-Developer-18-3368c9918e8980a68d3cc08e690d8ecb?source=copy_link
+
 Небольшая система инвентаря, оружия и сохранений на Unity 2022.3.
 
 ## Стек
@@ -19,10 +22,8 @@ Assets/
   Scripts/
     Core/            - общие сервисы и базовые типы
     Inventory/       - предметы, слоты, контейнеры
-    Weapons/         - стрельба, патроны, логика оружия
     UI/              - drag&drop, окна, бинды интерфейса
     Save/            - сериализация и загрузка данных
-    Economy/         - монеты и разблокировка
   Prefabs/           - UI и игровые префабы
   ScriptableObjects/ - данные предметов и оружия
   Scenes/            - игровые сцены
